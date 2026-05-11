@@ -1,0 +1,160 @@
+[
+    {
+        "id": "opp_1763123537405_hvso29f_qn32kc",
+        "type": "v3_direct",
+        "tokenA": {
+            "symbol": "USDT",
+            "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "decimals": 6
+        },
+        "tokenB": {
+            "symbol": "WETH",
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "decimals": 18
+        },
+        "buyDex": "SushiswapV2",
+        "sellDex": "PancakeswapV3_500",
+        "buyPoolAddress": "0x06da0fd433C1A5d7a4faa01111c044910A184553",
+        "sellPoolAddress": "0x6CA298D2983aB03Aa1dA7679389D955A4eFEE15C",
+        "amountIn": "59000000000000000",
+        "amountOut": "59010398266554955",
+        "buyPrice": "0.0003202640770665763",
+        "sellPrice": "0.000321345647584883",
+        "estimated_profit": "10398266554955",
+        "expectedProfit": "10398266554955",
+        "gasEstimation": "0",
+        "priorityFee": "0",
+        "path": "WETH->USDT->WETH",
+        "strategy": "v3_direct",
+        "minRequired": "295000000000000",
+        "actualProfit": "0.000010398266554955",
+        "success": false,
+        "fail_reason": "Profit below minimum threshold"
+    },
+    {
+        "id": "opp_1763123537405_hvso29f_qn32kc_2weth",
+        "type": "v3_direct",
+        "tokenA": {
+            "symbol": "WETH",
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "decimals": 18
+        },
+        "tokenB": {
+            "symbol": "USDT",
+            "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "decimals": 6
+        },
+        "buyDex": "SushiswapV2",
+        "sellDex": "PancakeswapV3_500",
+        "buyPoolAddress": "0x06da0fd433C1A5d7a4faa01111c044910A184553",
+        "sellPoolAddress": "0x6CA298D2983aB03Aa1dA7679389D955A4eFEE15C",
+        "amountIn": "2000000000000000000",
+        "amountOut": "2000176271186440678",
+        "buyPrice": "0.0003202640770665763",
+        "sellPrice": "0.000321345647584883",
+        "estimated_profit": "176271186440678",
+        "expectedProfit": "176271186440678",
+        "gasEstimation": "0",
+        "priorityFee": "0",
+        "path": "WETH->USDT->WETH",
+        "strategy": "v3_direct",
+        "minRequired": "295000000000000",
+        "actualProfit": "0.000176271186440678",
+        "success": false,
+        "fail_reason": "Profit below minimum threshold"
+    },
+    {
+        "id": "opp_1763123537400_ik4fy2v_yhygkb",
+        "type": "v3_direct",
+        "tokenA": {
+            "symbol": "USDT",
+            "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "decimals": 6
+        },
+        "tokenB": {
+            "symbol": "WETH",
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "decimals": 18
+        },
+        "buyDex": "SushiswapV2",
+        "sellDex": "SushiswapV3_500",
+        "buyPoolAddress": "0x06da0fd433C1A5d7a4faa01111c044910A184553",
+        "sellPoolAddress": "0x72c2178E082feDB13246877B5aA42ebcE1b72218",
+        "amountIn": "59000000000000000",
+        "amountOut": "59010398266554955",
+        "buyPrice": "0.0003202640770665763",
+        "sellPrice": "0.000321345647584883",
+        "estimated_profit": "10398266554955",
+        "expectedProfit": "10398266554955",
+        "gasEstimation": "0",
+        "priorityFee": "0",
+        "path": "WETH->USDT->WETH",
+        "strategy": "v3_direct",
+        "minRequired": "295000000000000",
+        "actualProfit": "0.000010398266554955",
+        "success": false,
+        "fail_reason": "Profit below minimum threshold"
+    },
+    {
+        "id": "opp_1763123537395_kf6hu45_q7897z",
+        "type": "v3_direct",
+        "tokenA": {
+            "symbol": "USDT",
+            "address": "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+            "decimals": 6
+        },
+        "tokenB": {
+            "symbol": "WETH",
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "decimals": 18
+        },
+        "buyDex": "SushiswapV2",
+        "sellDex": "UniswapV3_500",
+        "buyPoolAddress": "0x06da0fd433C1A5d7a4faa01111c044910A184553",
+        "sellPoolAddress": "0x11b815efB8f581194ae79006d24E0d814B7697F6",
+        "amountIn": "59000000000000000",
+        "amountOut": "59010398266554955",
+        "buyPrice": "0.0003202640770665763",
+        "sellPrice": "0.000321345647584883",
+        "estimated_profit": "10398266554955",
+        "expectedProfit": "10398266554955",
+        "gasEstimation": "0",
+        "priorityFee": "0",
+        "path": "WETH->USDT->WETH",
+        "strategy": "v3_direct",
+        "minRequired": "295000000000000",
+        "actualProfit": "0.000010398266554955",
+        "success": false,
+        "fail_reason": "Profit below minimum threshold"
+    },
+    {
+        "id": "opp_1763117825031_nc6ifvg_aqvfip",
+        "type": "v3_direct",
+        "tokenA": {
+            "symbol": "LINK",
+            "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+            "decimals": 18
+        },
+        "tokenB": {
+            "symbol": "WETH",
+            "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+            "decimals": 18
+        },
+        "buyDex": "SushiswapV2",
+        "sellDex": "SushiswapV3_500",
+        "buyPoolAddress": "0xC40D16476380e4037e6b1A2594cAF6a6cc8Da967",
+        "sellPoolAddress": "0xD60A872163A6A9C7b157dA621768c8C065778432",
+        "amountIn": "59000000000000000",
+        "amountOut": "59159007089334705",
+        "buyPrice": "0.004511730096439353",
+        "sellPrice": "0.004538992295695787",
+        "estimated_profit": "159007089334705",
+        "expectedProfit": "159007089334705",
+        "gasEstimation": "0",
+        "priorityFee": "0",
+        "path": "WETH->LINK->WETH",
+        "strategy": "v3_direct",
+        "success": false,
+        "fail_reason": "Step 2 quote failed: missing revert data"
+    }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "content": "Add UserTradingSession model to track daily/monthly curated trades per user",
+    "status": "in_progress"
+  },
+  {
+    "content": "Create endpoint to get curated trades for user based on plan (Prime/Premium)",
+    "status": "pending"
+  },
+  {
+    "content": "Implement daily target logic (0.20% Prime, 0.33% Premium) with stable list",
+    "status": "pending"
+  },
+  {
+    "content": "Implement monthly cap tracking (6% Prime, 9% Premium) with Asia/Kolkata timezone",
+    "status": "pending"
+  },
+  {
+    "content": "Update Trading page UI to show raw vs visible profit, daily/monthly progress cards",
+    "status": "pending"
+  },
+  {
+    "content": "Add banner when daily target reached",
+    "status": "pending"
+  },
+  {
+    "content": "Test curated trading system end-to-end for both plans",
+    "status": "pending"
+  }
+]

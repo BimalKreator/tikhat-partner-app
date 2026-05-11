@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "962862894779",
+    "project_id": "tikhat-partner",
+    "storage_bucket": "tikhat-partner.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:962862894779:android:ff722b8dbd193f4d6c239e",
+        "android_client_info": {
+          "package_name": "co.median.android.krrjxzq"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-sv0POiyBXKBAR_HwTwWUuVBf72T-Guk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

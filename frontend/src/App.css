@@ -1,0 +1,7 @@
+/* RESET */
+.App {
+  min-height: 100vh;
+  background-color: var(--background);
+}
+
+/* Do NOT apply text-align: center globally - disrupts reading flow */

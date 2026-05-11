@@ -1,0 +1,20 @@
+{
+  "totalTransactions": 2878,
+  "newTransactions": 3,
+  "profitableTransactions": 0,
+  "unprofitableTransactions": 2878,
+  "totalNetProfit": "NaN",
+  "averageProfit": "NaN",
+  "dateRange": {
+    "from": "2025-10-23T19:12:59.000Z",
+    "to": "2026-01-24T13:22:59.000Z"
+  },
+  "totalTokenTransfers": 5756,
+  "totalGasUsed": null,
+  "totalFeesPaid": "NaN",
+  "uniqueDEXes": [],
+  "uniqueTokens": [
+    "WETH"
+  ],
+  "lastUpdated": "2026-01-27T05:34:42.260Z"
+}

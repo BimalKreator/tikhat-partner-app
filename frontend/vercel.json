@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/opportunities",
+      "destination": "http://3.27.151.126:8000/api/all-opportunities"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
