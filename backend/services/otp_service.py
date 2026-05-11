@@ -3,9 +3,57 @@ import random
 import string
 from datetime import datetime, timezone, timedelta
 import os
-from sendgrid import SendGridAPIClient
-from sendgrid.helpers.mail import Mail
-from config.config import twilio_client, db
+import requests
+from config.config import db
+
+
+def _send_brevo_email(
+    to_emails: list[str],
+    subject: str,
+    html_content: str,
+    to_name: str | None = None
+) -> bool:
+    api_key = os.environ.get("BREVO_API_KEY")
+    from_email = os.environ.get("BREVO_FROM_EMAIL")
+
+    if not api_key or not from_email:
+        print("⚠️ Brevo not configured")
+        return False
+
+    recipients = []
+    for email in to_emails:
+        recipient = {"email": email}
+        if to_name:
+            recipient["name"] = to_name
+        recipients.append(recipient)
+
+    payload = {
+        "sender": {"name": "Tikhat Foods", "email": from_email},
+        "to": recipients,
+        "subject": subject,
+        "htmlContent": html_content
+    }
+
+    try:
+        response = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "accept": "application/json",
+                "api-key": api_key,
+                "content-type": "application/json"
+            },
+            json=payload,
+            timeout=15
+        )
+
+        if 200 <= response.status_code < 300:
+            return True
+
+        print(f"❌ Brevo failed: {response.status_code} {response.text}")
+        return False
+    except Exception as exc:
+        print(f"❌ Brevo request failed: {exc}")
+        return False
 
 
 class OTPService:
@@ -14,50 +62,17 @@ class OTPService:
     def generate_otp(length: int = 6) -> str:
         return ''.join(random.choices(string.digits, k=length))
 
-    # ------------------------
-    # SMS OTP (Twilio)
-    # ------------------------
+    # SMS OTP channel removed; OTP is sent via Brevo email only.
     @staticmethod
     async def send_sms_otp(phone: str, otp: str) -> bool:
-        if not twilio_client:
-            print("⚠️ Twilio not configured")
-            return False
+        _ = otp
+        print(f"ℹ️ SMS OTP disabled after Brevo migration for phone: {phone}")
+        return False
 
-        try:
-            if not phone.startswith("+"):
-                phone = f"+91{phone}" if len(phone) == 10 else f"+{phone}"
-
-            twilio_phone = os.environ.get("TWILIO_PHONE_NUMBER")
-            if not twilio_phone:
-                print("⚠️ TWILIO_PHONE_NUMBER missing")
-                return False
-
-            message = twilio_client.messages.create(
-                body=f"Your Tikhat Foods OTP is {otp}. Valid for 10 minutes.",
-                from_=twilio_phone,
-                to=phone
-            )
-
-            print(f"✅ SMS sent: {message.sid}")
-            return True
-
-        except Exception as e:
-            print(f"❌ SMS failed: {e}")
-            return False
-
-    # ------------------------
-    # EMAIL OTP (SendGrid)
-    # ------------------------
+    # OTP is now delivered through Brevo email only.
     @staticmethod
     async def send_email_otp(email: str, otp: str, name: str = "User") -> bool:
         try:
-            api_key = os.environ.get("SENDGRID_API_KEY")
-            from_email = os.environ.get("SENDGRID_FROM_EMAIL")
-
-            if not api_key or not from_email:
-                print("⚠️ SendGrid not configured")
-                return False
-
             html = f"""
             <html>
               <body style="font-family: Arial;">
@@ -72,21 +87,17 @@ class OTPService:
             </html>
             """
 
-            message = Mail(
-                from_email=f"Tikhat Foods <{from_email}>",
-                to_emails=email,
+            sent = _send_brevo_email(
+                to_emails=[email],
                 subject="Tikhat Foods – OTP Verification",
-                html_content=html
+                html_content=html,
+                to_name=name
             )
-
-            sg = SendGridAPIClient(api_key)
-            response = sg.send(message)
-
-            if response.status_code == 202:
+            if sent:
                 print(f"✅ OTP email sent to {email}")
                 return True
 
-            print(f"❌ SendGrid failed: {response.status_code}")
+            print(f"❌ Brevo OTP email failed for {email}")
             return False
 
         except Exception as e:
@@ -208,204 +219,6 @@ class OTPService:
             print(f"❌ Cleanup failed: {e}")
             return 0
 
-# import random
-# import string
-# from datetime import datetime, timezone, timedelta
-# from typing import Optional
-# from config.config import twilio_client, TWILIO_VERIFY_SERVICE_SID, db
-# import smtplib
-# from email.mime.text import MIMEText
-# from email.mime.multipart import MIMEMultipart
-# import os
-
-# class OTPService:
-    
-#     @staticmethod
-#     def generate_otp(length: int = 6) -> str:
-#         """Generate a random OTP"""
-#         return ''.join(random.choices(string.digits, k=length))
-    
-#     @staticmethod
-#     async def send_sms_otp(phone: str, otp: str) -> bool:
-#         """Send OTP via SMS using Twilio"""
-#         if not twilio_client:
-#             print("⚠️ Twilio not configured, skipping SMS")
-#             return False
-        
-#         try:
-#             # Format phone number - ensure it starts with +91 for India
-#             if not phone.startswith('+'):
-#                 phone = f'+91{phone}' if len(phone) == 10 else f'+{phone}'
-            
-#             twilio_phone = os.environ.get("TWILIO_PHONE_NUMBER")
-#             if not twilio_phone:
-#                 print("⚠️ TWILIO_PHONE_NUMBER not configured")
-#                 return False
-            
-#             # Validate Twilio phone format
-#             if not twilio_phone.startswith('+'):
-#                 print(f"⚠️ TWILIO_PHONE_NUMBER must start with + (country code)")
-#                 return False
-            
-#             print(f"📱 Sending SMS from {twilio_phone} to {phone}")
-            
-#             message = twilio_client.messages.create(
-#                 body=f"Your Tikhat Foods verification code is: {otp}. Valid for 10 minutes. Do not share this code with anyone.",
-#                 from_=twilio_phone,
-#                 to=phone
-#             )
-#             print(f"✅ SMS sent successfully to {phone}: {message.sid}")
-#             return True
-#         except Exception as e:
-#             print(f"❌ Failed to send SMS to {phone}: {e}")
-#             return False
-    
-#     @staticmethod
-#     async def send_email_otp(email: str, otp: str, name: str = "User") -> bool:
-#         """Send OTP via Email"""
-#         try:
-#             # Email configuration - use environment variables
-#             smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
-#             smtp_port = int(os.environ.get("SMTP_PORT", 587))
-#             smtp_email = os.environ.get("SMTP_EMAIL")
-#             smtp_password = os.environ.get("SMTP_PASSWORD")
-            
-#             if not smtp_email or not smtp_password:
-#                 print("⚠️ Email credentials not configured")
-#                 return False
-            
-#             # Create message
-#             msg = MIMEMultipart('alternative')
-#             msg['Subject'] = "Tikhat Foods - Password Reset OTP"
-#             msg['From'] = f"Tikhat Foods <{smtp_email}>"
-#             msg['To'] = email
-            
-#             # HTML email body
-#             html = f"""
-#             <html>
-#               <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-#                 <div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;">
-#                   <h2 style="color: #4F46E5;">Password Reset Request</h2>
-#                   <p>Hi {name},</p>
-#                   <p>You requested to reset your password. Use the OTP below to complete the process:</p>
-#                   <div style="background-color: #f3f4f6; padding: 20px; text-align: center; border-radius: 5px; margin: 20px 0;">
-#                     <h1 style="color: #4F46E5; font-size: 36px; margin: 0; letter-spacing: 5px;">{otp}</h1>
-#                   </div>
-#                   <p><strong>This OTP is valid for 10 minutes.</strong></p>
-#                   <p style="color: #dc2626; font-weight: bold;">⚠️ Do not share this code with anyone.</p>
-#                   <p>If you didn't request this, please ignore this email and ensure your account is secure.</p>
-#                   <hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
-#                   <p style="font-size: 12px; color: #666;">
-#                     Best regards,<br>
-#                     Tikhat Foods Team
-#                   </p>
-#                 </div>
-#               </body>
-#             </html>
-#             """
-            
-#             part = MIMEText(html, 'html')
-#             msg.attach(part)
-            
-#             # Send email
-#             with smtplib.SMTP(smtp_server, smtp_port) as server:
-#                 server.starttls()
-#                 server.login(smtp_email, smtp_password)
-#                 server.send_message(msg)
-            
-#             print(f"✅ Email sent successfully to {email}")
-#             return True
-            
-#         except Exception as e:
-#             print(f"❌ Failed to send email to {email}: {e}")
-#             return False
-    
-#     @staticmethod
-#     async def save_otp(email: str, phone: str, otp: str, verification_type: str) -> bool:
-#         """Save OTP to database"""
-#         try:
-#             expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
-            
-#             otp_record = {
-#                 "email": email,
-#                 "phone": phone,
-#                 "otp": otp,
-#                 "verificationType": verification_type,
-#                 "expiresAt": expires_at,
-#                 "isUsed": False,
-#                 "createdAt": datetime.now(timezone.utc)
-#             }
-            
-#             # Delete any existing OTPs for this email and type
-#             await db.otps.delete_many({
-#                 "email": email,
-#                 "verificationType": verification_type
-#             })
-            
-#             # Insert new OTP
-#             await db.otps.insert_one(otp_record)
-#             print(f"✅ OTP saved for {email} / {phone}")
-#             return True
-            
-#         except Exception as e:
-#             print(f"❌ Failed to save OTP: {e}")
-#             return False
-
-    # @staticmethod
-    # async def verify_otp(email: str, otp: str, verification_type: str) -> bool:
-        """Verify OTP from database - only email needed"""
-        try:
-            otp_record = await db.otps.find_one({
-                "email": email,
-                "otp": otp,
-                "verificationType": verification_type,
-                "isUsed": False
-            })
-            
-            if not otp_record:
-                print(f"❌ OTP not found or already used for {email}")
-                return False
-            
-            # Check if expired - handle both timezone-aware and naive datetimes
-            expires_at = otp_record["expiresAt"]
-            current_time = datetime.now(timezone.utc)
-            
-            # Make expires_at timezone-aware if it's naive
-            if expires_at.tzinfo is None:
-                expires_at = expires_at.replace(tzinfo=timezone.utc)
-            
-            if expires_at < current_time:
-                print(f"❌ OTP expired (expired at: {expires_at}, current: {current_time})")
-                return False
-            
-            # Mark as used
-            await db.otps.update_one(
-                {"_id": otp_record["_id"]},
-                {"$set": {"isUsed": True}}
-            )
-            
-            print(f"✅ OTP verified for {email}")
-            return True
-            
-        except Exception as e:
-            print(f"❌ Failed to verify OTP: {e}")
-            return False
-    
-#     @staticmethod
-#     async def cleanup_expired_otps():
-#         """Remove expired OTPs from database"""
-#         try:
-#             current_time = datetime.now(timezone.utc)
-#             result = await db.otps.delete_many({
-#                 "expiresAt": {"$lt": current_time}
-#             })
-#             print(f"🧹 Cleaned up {result.deleted_count} expired OTPs")
-#             return result.deleted_count
-#         except Exception as e:
-#             print(f"❌ Failed to cleanup OTPs: {e}")
-#             return 0
-
-
 async def send_registration_email(
     email: str,
     name: str,
@@ -416,13 +229,6 @@ async def send_registration_email(
 ) -> bool:
     """Send registration confirmation email to new user"""
     try:
-        api_key = os.environ.get("SENDGRID_API_KEY")
-        from_email = os.environ.get("SENDGRID_FROM_EMAIL")
-
-        if not api_key or not from_email:
-            print("⚠️ SendGrid not configured")
-            return False
-
         subject = "Welcome to Tikhat Foods – Registration Successful!"
         
         html = f"""
@@ -480,21 +286,16 @@ async def send_registration_email(
         </html>
         """
 
-        message = Mail(
-            from_email=f"Tikhat Foods <{from_email}>",
-            to_emails=email,
+        if _send_brevo_email(
+            to_emails=[email],
             subject=subject,
-            html_content=html
-        )
-
-        sg = SendGridAPIClient(api_key)
-        response = sg.send(message)
-
-        if response.status_code == 202:
+            html_content=html,
+            to_name=name
+        ):
             print(f"✅ Registration email sent to {email}")
             return True
 
-        print(f"❌ SendGrid failed: {response.status_code}")
+        print(f"❌ Brevo failed for registration email: {email}")
         return False
 
     except Exception as e:
@@ -511,13 +312,6 @@ async def send_referral_notification_email(
 ) -> bool:
     """Send notification email to referrer when someone joins using their code"""
     try:
-        api_key = os.environ.get("SENDGRID_API_KEY")
-        from_email = os.environ.get("SENDGRID_FROM_EMAIL")
-
-        if not api_key or not from_email:
-            print("⚠️ SendGrid not configured")
-            return False
-
         subject = "🎉 New Referral – Someone Joined Using Your Code!"
         
         html = f"""
@@ -569,21 +363,16 @@ async def send_referral_notification_email(
         </html>
         """
 
-        message = Mail(
-            from_email=f"Tikhat Foods <{from_email}>",
-            to_emails=referrer_email,
+        if _send_brevo_email(
+            to_emails=[referrer_email],
             subject=subject,
-            html_content=html
-        )
-
-        sg = SendGridAPIClient(api_key)
-        response = sg.send(message)
-
-        if response.status_code == 202:
+            html_content=html,
+            to_name=referrer_name
+        ):
             print(f"✅ Referral notification sent to {referrer_email}")
             return True
 
-        print(f"❌ SendGrid failed: {response.status_code}")
+        print(f"❌ Brevo failed for referral notification: {referrer_email}")
         return False
 
     except Exception as e:
@@ -601,13 +390,6 @@ async def send_admin_registration_notification(
 ) -> bool:
     """Send notification email to all admins when a new user registers"""
     try:
-        api_key = os.environ.get("SENDGRID_API_KEY")
-        from_email = os.environ.get("SENDGRID_FROM_EMAIL")
-
-        if not api_key or not from_email:
-            print("⚠️ SendGrid not configured")
-            return False
-
         if not admin_emails:
             print("⚠️ No admin emails provided for notification")
             return False
@@ -664,21 +446,15 @@ async def send_admin_registration_notification(
         </html>
         """
 
-        message = Mail(
-            from_email=f"Tikhat Foods <{from_email}>",
+        if _send_brevo_email(
             to_emails=admin_emails,
             subject=subject,
             html_content=html
-        )
-
-        sg = SendGridAPIClient(api_key)
-        response = sg.send(message)
-
-        if response.status_code == 202:
+        ):
             print(f"✅ Admin registration notification sent to {len(admin_emails)} admins")
             return True
 
-        print(f"❌ SendGrid failed: {response.status_code}")
+        print("❌ Brevo failed for admin registration notification")
         return False
 
     except Exception as e:
